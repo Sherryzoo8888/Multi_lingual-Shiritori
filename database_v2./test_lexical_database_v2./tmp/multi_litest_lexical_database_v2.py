@@ -1,4 +1,4 @@
-from lexical_database_v2 import load_lexical_database, search_entries
+from multi_litest_lexical_database_v2 import load_lexical_database, search_entries
 
 
 def test_load_lexical_database_extracts_entry_fields(tmp_path):
