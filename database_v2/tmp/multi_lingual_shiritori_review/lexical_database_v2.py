@@ -7,29 +7,30 @@ import xml.etree.ElementTree as ET
 from shiritori_v1 import katakana_to_hiragana
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True) #単語の「意味・語義（sense）」を表すクラス
 class LexicalSense:
     """Part-of-speech tags and English glosses for one JMdict sense."""
 
-    part_of_speech: tuple[str, ...]
+    part_of_speech: tuple[str, ...] #属性
     english_glosses: tuple[str, ...]
 
 
-@dataclass(frozen=True)
-class LexicalEntry:
+@dataclass(frozen=True) #frozen=True は、作成後に属性を変更できないようにする設定; データの誤変更を防ぐのに役立つ
+class LexicalEntry: #辞書に登録されている1つの語彙エントリーを表す
     """A searchable JMdict entry with its written forms and senses."""
 
-    sequence_id: str
-    written_forms: tuple[str, ...]
-    readings: tuple[str, ...]
-    senses: tuple[LexicalSense, ...]
+    sequence_id: str #JMdict内のエントリーID
+    written_forms: tuple[str, ...] #辞書に登録されている語彙の表記（漢字や仮名など）を格納するタプル
+    readings: tuple[str, ...] #語彙の読み方を格納するタプル
+    senses: tuple[LexicalSense, ...] #語彙の意味・語義を格納するタプル
 
+# 1つのエントリーが複数の表記、読み、語義を持てる
 
-def load_lexical_database(
+def load_lexical_database( #XML形式の辞書データをPythonの語彙データに変換する処理
     xml_path: str | Path = "data/JMdict_e.xml",
 ) -> list[LexicalEntry]:
     """Load JMdict entries while retaining readings, forms, POS tags, and glosses."""
-    root = ET.parse(xml_path).getroot()
+    root = ET.parse(xml_path).getroot() ##XMLファイルを読み込み、ルート要素を取得している
     entries: list[LexicalEntry] = []
 
     for element in root.findall("entry"):
@@ -82,7 +83,8 @@ def load_lexical_database(
 
 
 def search_entries(entries: list[LexicalEntry], query: str) -> list[LexicalEntry]:
-    """Find entries whose written form or reading exactly matches the query."""
+    """Find entries whose written form or reading exactly matches the query.
+    入力された文字列に一致するエントリーを検索する"""
     written_query = query.strip()
     normalized_query = katakana_to_hiragana(written_query)
     if not normalized_query:
